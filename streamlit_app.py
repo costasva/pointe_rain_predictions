@@ -287,9 +287,39 @@ def render_background_tab(model: SeasonalHurdleRainModel) -> None:
     )
 
 
+def render_help_tab() -> None:
+    st.subheader("Help")
+    st.markdown(
+        """
+        Use the Predictions tab when you want to answer one of two questions:
+
+        1. What is the chance of getting at least a certain amount of rain on one calendar date?
+        2. What is the chance that at least one day in a date range reaches that amount?
+
+        Start with the limiting rain amount. This is the amount you care about, in inches. For example, enter `0.50`
+        if you want to know the chance of getting a half inch or more.
+
+        Choose Single date if you care about one day, such as July 15. Choose Date range if you care about a window,
+        such as July 1 through July 31. Dates use only the month and day because the model is about the normal seasonal
+        pattern, not a forecast for a particular year.
+
+        You can enter dates two ways. Type month/day if you prefer a simple entry like `7/15`. Pick from calendar if
+        you prefer clicking a date. When you use the calendar, ignore the year shown there; the app only uses the month
+        and day.
+
+        Read the main result first. For a single date, the app shows the chance of a measurable wet day and the chance
+        of reaching your rain amount. For a range, it shows the chance that one or more days in that window reaches your
+        rain amount, plus the low, typical, and high daily chances inside the range.
+
+        The plots below the result give seasonal context. The red line or shaded red area marks the date or date range
+        you selected, so you can see whether your choice falls in a wetter or drier part of the year.
+        """
+    )
+
+
 def main() -> None:
-    st.set_page_config(page_title="HOA Rain Predictions", layout="centered")
-    st.title("HOA Rain Predictions")
+    st.set_page_config(page_title="Pointe Rain Predictions", layout="centered")
+    st.title("Pointe Rain Predictions")
     st.write(
         "Estimate the chance of reaching a rain amount on a particular calendar date or during a seasonal window."
     )
@@ -320,11 +350,13 @@ def main() -> None:
         st.error(f"Could not load the model: {exc}")
         return
 
-    prediction_tab, background_tab = st.tabs(["Predictions", "Background"])
+    prediction_tab, background_tab, help_tab = st.tabs(["Predictions", "Background", "Help"])
     with prediction_tab:
         render_prediction_tab(model)
     with background_tab:
         render_background_tab(model)
+    with help_tab:
+        render_help_tab()
 
 
 if __name__ == "__main__":
