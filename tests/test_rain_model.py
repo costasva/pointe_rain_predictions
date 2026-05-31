@@ -70,6 +70,20 @@ def test_prediction_formulas_with_manual_coefficients() -> None:
     assert model.probability_between(date, 0.1, 0.2)[0] == 0.5 - 0.5 * (0.1 / 0.2) ** 2.0
 
 
+def test_range_exceedance_probability_assumes_independent_days() -> None:
+    model = SeasonalHurdleRainModel(
+        wet_threshold=0.1,
+        harmonics=0,
+        occurrence_coef=np.array([0.0]),
+        pareto_coef=np.array([np.log(2.0)]),
+    )
+    daily_probability = 0.5 * (0.1 / 0.2) ** 2.0
+
+    probability = model.range_exceedance_probability("2026-07-01", "2026-07-03", 0.2)
+
+    assert probability == 1.0 - (1.0 - daily_probability) ** 3
+
+
 def test_cli_fit_predict_and_plot_smoke(tmp_path: Path) -> None:
     data_path = tmp_path / "rain.csv"
     rows = ["date,rain"]
@@ -93,6 +107,21 @@ def test_cli_fit_predict_and_plot_smoke(tmp_path: Path) -> None:
     predict_result = runner.invoke(app, ["predict", "--model", str(model_path), "--date", "2026-07-15", "--amount", "0.5"])
     assert predict_result.exit_code == 0, predict_result.output
     assert "wet_probability" in predict_result.output
+
+    range_result = runner.invoke(
+        app,
+        [
+            "predict",
+            "--model",
+            str(model_path),
+            "--date-range",
+            "2026-07-01:2026-07-31",
+            "--amount",
+            "0.5",
+        ],
+    )
+    assert range_result.exit_code == 0, range_result.output
+    assert "probability_one_or_more_days_rain_at_least_0.5" in range_result.output
 
     plot_result = runner.invoke(app, ["plot-seasonality", "--model", str(model_path), "--out", str(plot_path)])
     assert plot_result.exit_code == 0, plot_result.output

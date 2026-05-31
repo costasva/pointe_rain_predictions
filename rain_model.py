@@ -259,6 +259,18 @@ class SeasonalHurdleRainModel:
             raise ValueError("high must be greater than or equal to low")
         return self.survival_probability(dates, low) - self.survival_probability(dates, high)
 
+    def probability_at_least_one(self, dates: Any, amount: float) -> float:
+        daily_probabilities = np.clip(self.survival_probability(dates, amount), 0.0, 1.0)
+        return float(1.0 - np.exp(np.sum(np.log1p(-daily_probabilities))))
+
+    def range_exceedance_probability(self, start: Any, end: Any, amount: float) -> float:
+        start_date = pd.Timestamp(start)
+        end_date = pd.Timestamp(end)
+        if end_date < start_date:
+            raise ValueError("end date must be greater than or equal to start date")
+        dates = pd.date_range(start_date, end_date, freq="D")
+        return self.probability_at_least_one(dates, amount)
+
     def to_dict(self) -> dict[str, Any]:
         self._require_fitted()
         return {

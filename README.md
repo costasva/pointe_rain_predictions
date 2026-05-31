@@ -14,5 +14,6 @@ Both pieces use a Fourier basis over calendar day. The default wet threshold is 
 ```bash
 uv run python main.py fit --data 68200_rain_cleaned.csv --out model.json
 uv run python main.py predict --model model.json --date 2026-07-15 --amount 0.50
+uv run python main.py predict --model model.json --date-range 2026-07-01:2026-07-31 --amount 0.50
 uv run python main.py plot-seasonality --model model.json --out seasonal_diagnostics.png
 ```

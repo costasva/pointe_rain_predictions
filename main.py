@@ -12,6 +12,19 @@ from rain_model import DEFAULT_WET_THRESHOLD, SeasonalHurdleRainModel, load_rain
 app = typer.Typer(help="Seasonal hurdle model for daily rainfall.")
 
 
+def _parse_date_range(value: str) -> tuple[pd.Timestamp, pd.Timestamp]:
+    separators = ("..", ":", ",")
+    for separator in separators:
+        if separator in value:
+            start_raw, end_raw = value.split(separator, maxsplit=1)
+            start = pd.Timestamp(start_raw.strip())
+            end = pd.Timestamp(end_raw.strip())
+            if end < start:
+                raise typer.BadParameter("end date must be greater than or equal to start date")
+            return start, end
+    raise typer.BadParameter("date range must use START:END, START..END, or START,END")
+
+
 @app.command()
 def fit(
     data: Path = typer.Option(..., "--data", "-d", help="CSV with date and rain columns."),
@@ -32,10 +45,34 @@ def fit(
 @app.command()
 def predict(
     model: Path = typer.Option(..., "--model", "-m", help="Saved model JSON."),
-    date: str = typer.Option(..., "--date", help="Prediction date, e.g. 2026-07-15."),
+    date: str | None = typer.Option(None, "--date", help="Prediction date, e.g. 2026-07-15."),
+    date_range: str | None = typer.Option(
+        None,
+        "--date-range",
+        help="Inclusive date range, e.g. 2026-07-01:2026-07-31.",
+    ),
     amount: float = typer.Option(..., "--amount", "-a", help="Rainfall amount in inches."),
 ) -> None:
+    if (date is None) == (date_range is None):
+        raise typer.BadParameter("provide exactly one of --date or --date-range")
+
     fitted = SeasonalHurdleRainModel.load(model)
+    if date_range is not None:
+        start, end = _parse_date_range(date_range)
+        dates = pd.date_range(start, end, freq="D")
+        daily_probabilities = fitted.survival_probability(dates, amount)
+        probability = fitted.probability_at_least_one(dates, amount)
+        typer.echo(f"start_date: {start.date().isoformat()}")
+        typer.echo(f"end_date: {end.date().isoformat()}")
+        typer.echo(f"days: {len(dates)}")
+        typer.echo(f"amount: {amount:g}")
+        typer.echo(f"probability_one_or_more_days_rain_at_least_{amount:g}: {probability:.6f}")
+        typer.echo(f"daily_exceedance_probability_min: {daily_probabilities.min():.6f}")
+        typer.echo(f"daily_exceedance_probability_mean: {daily_probabilities.mean():.6f}")
+        typer.echo(f"daily_exceedance_probability_max: {daily_probabilities.max():.6f}")
+        return
+
+    assert date is not None
     date_value = pd.Timestamp(date)
     wet = fitted.wet_probability([date_value])[0]
     alpha = fitted.pareto_alpha([date_value])[0]
