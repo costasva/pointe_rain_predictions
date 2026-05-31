@@ -147,8 +147,9 @@ def plot_exceedance_probability(
 
 def render_prediction_tab(model: SeasonalHurdleRainModel) -> None:
     st.subheader("Prediction")
+    calendar_year = date.today().year
     amount = st.number_input("Limiting rain amount, in inches", min_value=0.0, value=0.5, step=0.05, format="%.2f")
-    mode = st.segmented_control("Date choice", ["Single date", "Date range"], default="Single date")
+    mode = st.segmented_control("Date choice", ["Single date", "Date range"], default="Date range")
     date_entry = st.radio("Date entry", ["Type month/day", "Pick from calendar"], horizontal=True)
 
     if mode == "Single date":
@@ -159,7 +160,7 @@ def render_prediction_tab(model: SeasonalHurdleRainModel) -> None:
         else:
             picked_date = st.date_input(
                 "Calendar date",
-                value=date(PLOT_YEAR, 7, 15),
+                value=date(calendar_year, 7, 15),
                 help="Pick any date. The year is ignored; only the month and day are used.",
             )
             date_text = month_day_text(picked_date)
@@ -174,12 +175,12 @@ def render_prediction_tab(model: SeasonalHurdleRainModel) -> None:
             col1, col2 = st.columns(2)
             picked_start = col1.date_input(
                 "Start date",
-                value=date(PLOT_YEAR, 7, 1),
+                value=date(calendar_year, 7, 1),
                 help="Pick any date. The year is ignored; only the month and day are used.",
             )
             picked_end = col2.date_input(
                 "End date",
-                value=date(PLOT_YEAR, 7, 31),
+                value=date(calendar_year, 7, 31),
                 help="Pick any date. The year is ignored; only the month and day are used.",
             )
             start_text = month_day_text(picked_start)
