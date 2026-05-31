@@ -1,0 +1,22 @@
+[project]
+name = "hoa-rain-predictions"
+version = "0.1.0"
+description = "Seasonal hurdle model for Phoenix-area daily rainfall"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.10.3",
+    "numpy>=2.2.6",
+    "pandas>=2.2.3",
+    "scipy>=1.15.3",
+    "statsmodels>=0.14.4",
+    "typer>=0.16.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
