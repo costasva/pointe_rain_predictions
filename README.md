@@ -62,4 +62,8 @@ uv run python main.py fit --data 68200_rain_cleaned.csv --out model.json
 uv run python main.py predict --model model.json --date 2026-07-15 --amount 0.50
 uv run python main.py predict --model model.json --date-range 2026-07-01:2026-07-31 --amount 0.50
 uv run python main.py plot-seasonality --model model.json --out seasonal_diagnostics.png
+uv run streamlit run streamlit_app.py
 ```
+
+The Streamlit app assumes a model has already been fit and saved as JSON. By default it looks for `model.json`,
+but the sidebar also accepts a different model path or an uploaded model file.
