@@ -6,7 +6,6 @@ dist/
 wheels/
 *.egg-info
 *.png
-model.json
 
 # Virtual environments
 .venv
